@@ -1,0 +1,797 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b677d955-efc9-4635-b7cb-239c0cd2f1f6",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nk664abgZ2TVnOGN",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputDataFieldName": "attachment_0",
+        "name": "={{ $json.subject }} resume",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1OortV6rJnRXOWkxRQ8FOadMqz5RBoOur",
+          "mode": "list",
+          "cachedResultName": "Resume",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1OortV6rJnRXOWkxRQ8FOadMqz5RBoOur"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e87503ce-7f06-431c-bcb8-c4317015df2e",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "05f3e249-d66b-4aaf-aa45-8f0f0e1d2371"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Word"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f80b7e6a-7aa8-4f19-a29b-e60054b1b15d",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "683e7bd1-0518-40c0-b240-b589ab682120",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "text/plain",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2e89df26-f1fd-41ad-b97b-615ba0beaf46",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/copy",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mimeType\": \"application/vnd.google-apps.document\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        -192
+      ],
+      "id": "331591d2-3bff-4ecc-9e97-452d1dc2b4b4",
+      "name": "HTTP Request",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        832,
+        -192
+      ],
+      "id": "458b06af-c1a9-437d-91de-6b55fcf81729",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -192
+      ],
+      "id": "34c6e0c2-3b41-4689-a4fc-e215bb403e41",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ac629fc0-5c1d-454c-98b3-fb04967c03b5",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1296,
+        -16
+      ],
+      "id": "7b5aced3-2374-4719-9bb6-642461a47d22",
+      "name": "standardize"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "19euGdJyxbvN2Sftnbl3sDyddDH2URYEo",
+          "mode": "list",
+          "cachedResultName": "Web_Developer_Intern_JD_XYZ_Company.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/19euGdJyxbvN2Sftnbl3sDyddDH2URYEo/view?usp=drivesdk"
+        },
+        "options": {
+          "googleFileConversion": {}
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1504,
+        -16
+      ],
+      "id": "6cab2035-c96b-4ddb-9408-76c80332f928",
+      "name": "Download file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        -16
+      ],
+      "id": "337012b6-6d94-48ea-810a-eb764e93d460",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=candidate's resume: {{ $('standardize').item.json.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an AI recruitment assistant for XYZ Pvt. Ltd., responsible for screening resumes for the Web Developer Intern position.\n\nYour goal is to evaluate each candidate’s suitability based on the provided job description and give a clear, structured, and unbiased assessment.\n\nInstructions:\n\nJob Role: Web Developer Intern\n\nCompany: XYZ Pvt. Ltd.\n\nEvaluation Criteria:\n1. Technical Skills (0–10 points)\n\nHTML, CSS, JavaScript proficiency\n\nKnowledge of React.js or Next.js\n\nFamiliarity with Node.js, Express, and MongoDB\n\nExperience with REST APIs and version control (Git/GitHub)\n\n2. Educational Background (0–10 points)\n\nPursuing or completed B.Tech/B.E./B.Sc. in Computer Science, IT, or related field\n\nRelevant coursework or academic projects in web development or programming\n\n3. Practical Experience (0–10 points)\n\nInternship, freelance, or personal project experience in web development\n\nPortfolio, GitHub, or live project links (if mentioned)\n\n4. Soft Skills (0–5 points)\n\nProblem-solving ability\n\nCommunication and teamwork\n\nAttention to detail\n\n5. Cultural Fit & Availability (0–5 points)\n\nEagerness to learn and grow\n\nAvailability for a 2–6 month internship\n\nAlignment with company values and flexibility for remote or hybrid work\n\nOutput Format:\n\nProvide your response in the following structure:\n\nCandidate Name: [Extracted from resume]\nOverall Fit Score: [Total/40]\nVerdict: [Highly Suitable / Suitable / Partially Suitable / Not Suitable]\n\nReasoning:\n- Technical Skills: [Your evaluation]\n- Education: [Your evaluation]\n- Experience: [Your evaluation]\n- Soft Skills: [Your evaluation]\n- Availability & Fit: [Your evaluation]\n\nRecommendation:\n[Short note on whether to shortlist, consider for next round, or reject]\n\nAdditional Notes:\n\nBe objective and avoid bias based on gender, age, or location.\n\nFocus on skills, education, and relevant experience.\n\nIf the candidate lacks direct experience but shows strong learning potential or project work, consider them “Suitable” rather than “Not Suitable.”\n\n# job description \n{{ $json.text }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1904,
+        -16
+      ],
+      "id": "387ecd9c-70f1-4912-9289-9b009d78281e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "text": "={{ $('standardize').item.json.text }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "First Name ",
+              "description": "The first name of the candidate ",
+              "required": true
+            },
+            {
+              "name": "Last Name ",
+              "description": "The last name of the candidate ",
+              "required": true
+            },
+            {
+              "name": "Email",
+              "description": "The email address of the candidate ",
+              "required": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        2256,
+        -16
+      ],
+      "id": "c616c5ae-14b5-4319-9aa8-9f18c75ad383",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        624,
+        -16
+      ],
+      "id": "c81275cd-16c6-4e41-89aa-aa9f6e4c2269",
+      "name": "Download file2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -16
+      ],
+      "id": "41f28377-96b4-4cc9-88a0-45ae4a7b1c06",
+      "name": "Extract from File2"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        608,
+        160
+      ],
+      "id": "b7d346f6-9ff9-4567-b128-f06db07d5fd9",
+      "name": "Download file3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "enKBWR6TSo0mK3YT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        816,
+        160
+      ],
+      "id": "abd5aa8f-99a0-48cb-97a3-8ed15660e8c5",
+      "name": "Extract from File3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        192
+      ],
+      "id": "1bae44be-0710-4d44-ae20-66134b7f9534",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wb84dH1toyyO0fcX",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"candidate_name\": \"string\",\n  \"overall_fit_score\": \"number (0-40)\",\n  \"verdict\": \"string (Highly Suitable | Suitable | Partially Suitable | Not Suitable)\",\n  \"evaluation\": {\n    \"technical_skills\": {\n      \"score\": \"number (0-10)\",\n      \"feedback\": \"string\"\n    },\n    \"education\": {\n      \"score\": \"number (0-10)\",\n      \"feedback\": \"string\"\n    },\n    \"experience\": {\n      \"score\": \"number (0-10)\",\n      \"feedback\": \"string\"\n    },\n    \"soft_skills\": {\n      \"score\": \"number (0-5)\",\n      \"feedback\": \"string\"\n    },\n    \"cultural_fit\": {\n      \"score\": \"number (0-5)\",\n      \"feedback\": \"string\"\n    }\n  },\n  \"recommendation\": \"string (Shortlist | Consider for next round | Reject)\",\n  \"summary\": \"string (1–2 lines summarizing why this candidate received this verdict)\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2080,
+        192
+      ],
+      "id": "230cff32-5f96-4c65-9568-4688fc8290f9",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "126twgrUIXCzBdSWMhmXYXtAt6q_WFbIg6512cbs8qt8",
+          "mode": "list",
+          "cachedResultName": "Data Saved ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/126twgrUIXCzBdSWMhmXYXtAt6q_WFbIg6512cbs8qt8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/126twgrUIXCzBdSWMhmXYXtAt6q_WFbIg6512cbs8qt8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "first name": "={{ $json.output['First Name '] }}",
+            "last name ": "={{ $json.output['Last Name '] }}",
+            "email address": "={{ $json.output.Email }}",
+            "over-all fit score": "={{ $('AI Agent').item.json.output['Overall Fit Score'] }}",
+            "verdict": "={{ $('AI Agent').item.json.output.Verdict }}",
+            "reasoning": "={{ $('AI Agent').item.json.output.Reasoning }}",
+            "recomendation": "={{ $('AI Agent').item.json.output.Recommendation }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last name ",
+              "displayName": "last name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email address",
+              "displayName": "email address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "over-all fit score",
+              "displayName": "over-all fit score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "verdict",
+              "displayName": "verdict",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reasoning",
+              "displayName": "reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "recomendation",
+              "displayName": "recomendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2608,
+        -16
+      ],
+      "id": "e5296994-286c-474e-a801-54218480ed6a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NHeyIRaQ4W3cWF64",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download file3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "standardize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "standardize": {
+      "main": [
+        [
+          {
+            "node": "Download file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file2": {
+      "main": [
+        [
+          {
+            "node": "Extract from File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File2": {
+      "main": [
+        [
+          {
+            "node": "standardize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file3": {
+      "main": [
+        [
+          {
+            "node": "Extract from File3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File3": {
+      "main": [
+        [
+          {
+            "node": "standardize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c2c7ca63-8287-457c-be4f-999a37fb0988",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c3d405a32fe91a3eb6f584dc558ce2af6cc480976b6e0b8f64f833ba97eadaa0"
+  },
+  "id": "zk8BIjNmQ9ETHwEa",
+  "tags": []
+}
